@@ -757,13 +757,6 @@ class HLSLUniformModifier : public Modifier
 };
 
 
-// HLSL `volatile` modifier (ignored)
-FIDDLE()
-class HLSLVolatileModifier : public Modifier
-{
-    FIDDLE(...)
-};
-
 // Indicate that an interface method requirement has a default impl.
 FIDDLE()
 class HasInterfaceDefaultImplModifier : public Modifier
@@ -2101,12 +2094,6 @@ class GLSLWriteOnlyModifier : public SimpleModifier
 
 FIDDLE()
 class GLSLReadOnlyModifier : public SimpleModifier
-{
-    FIDDLE(...)
-};
-
-FIDDLE()
-class GLSLVolatileModifier : public SimpleModifier
 {
     FIDDLE(...)
 };

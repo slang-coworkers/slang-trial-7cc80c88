@@ -1440,7 +1440,6 @@ ASTNodeType getModifierConflictGroupKind(ASTNodeType modifierType)
     case ASTNodeType::MemoryQualifierSetModifier:
     case ASTNodeType::GLSLWriteOnlyModifier:
     case ASTNodeType::GLSLReadOnlyModifier:
-    case ASTNodeType::GLSLVolatileModifier:
     case ASTNodeType::GLSLRestrictModifier:
     case ASTNodeType::GLSLPatchModifier:
     case ASTNodeType::RayPayloadAccessSemantic:
@@ -1463,7 +1462,6 @@ ASTNodeType getModifierConflictGroupKind(ASTNodeType modifierType)
     case ASTNodeType::HLSLColumnMajorLayoutModifier:
     case ASTNodeType::GLSLRowMajorLayoutModifier:
     case ASTNodeType::HLSLEffectSharedModifier:
-    case ASTNodeType::HLSLVolatileModifier:
     case ASTNodeType::GLSLPrecisionModifier:
     case ASTNodeType::HLSLGroupSharedModifier:
         return modifierType;
@@ -1542,7 +1540,6 @@ bool isModifierAllowedOnDecl(bool isGLSLInput, ASTNodeType modifierType, Decl* d
 
     case ASTNodeType::GLSLWriteOnlyModifier:
     case ASTNodeType::GLSLReadOnlyModifier:
-    case ASTNodeType::GLSLVolatileModifier:
     case ASTNodeType::GLSLRestrictModifier:
         if (isGLSLInput)
             return (as<VarDeclBase>(decl) && (isGlobalDecl(decl)) || as<ParamDecl>(decl) ||
@@ -1553,7 +1550,6 @@ bool isModifierAllowedOnDecl(bool isGLSLInput, ASTNodeType modifierType, Decl* d
             as<GLSLInterfaceBlockDecl>(decl));
 
     case ASTNodeType::GloballyCoherentModifier:
-    case ASTNodeType::HLSLVolatileModifier:
         if (isGLSLInput)
             return as<VarDecl>(decl) &&
                        (isGlobalDecl(decl) || as<StructDecl>(getParentDecl(decl)) ||
@@ -1821,8 +1817,6 @@ Modifier* SemanticsVisitor::checkModifier(
         memoryQualifierBit = MemoryQualifierSetModifier::Flags::kReadOnly;
     else if (as<GLSLWriteOnlyModifier>(m))
         memoryQualifierBit = MemoryQualifierSetModifier::Flags::kWriteOnly;
-    else if (as<GLSLVolatileModifier>(m))
-        memoryQualifierBit = MemoryQualifierSetModifier::Flags::kVolatile;
     else if (as<GLSLRestrictModifier>(m))
         memoryQualifierBit = MemoryQualifierSetModifier::Flags::kRestrict;
     if (memoryQualifierBit != MemoryQualifierSetModifier::Flags::kNone)

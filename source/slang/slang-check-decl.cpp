@@ -14485,7 +14485,7 @@ static bool _astTypeIncludesDynamicDispatch(
     Type* type,
     HashSet<Decl*>& seenDecls)
 {
-    // Peel ModifiedType wrappers (e.g. `const`, `volatile`).
+    // Type modifiers do not change whether the underlying type requires dynamic dispatch.
     while (auto modifiedType = as<ModifiedType>(type))
         type = modifiedType->getBase();
 

@@ -3640,11 +3640,6 @@ void SemanticsVisitor::compareMemoryQualifierOfParamToArgument(ParamDecl* paramI
         getSink()->diagnose(Diagnostics::ArgumentHasMoreMemoryQualifiersThanParam{
             .qualifier = "writeonly",
             .arg = arg});
-    if (argQualifiers & MemoryQualifierSetModifier::Flags::kVolatile &&
-        !(paramQualifiers & MemoryQualifierSetModifier::Flags::kVolatile))
-        getSink()->diagnose(Diagnostics::ArgumentHasMoreMemoryQualifiersThanParam{
-            .qualifier = "volatile",
-            .arg = arg});
     // dropping a `restrict` qualifier from arguments is allowed in GLSL with memory qualifiers
 }
 

@@ -891,6 +891,13 @@ err(
     span { loc = "location", message = "cannot use 'const' as a type modifier" }
 )
 
+err(
+    "volatile-not-supported",
+    20019,
+    "'volatile' is not supported",
+    span { loc = "location", message = "Slang does not implement 'volatile' memory semantics; use atomic operations and memory barriers instead" }
+)
+
 warning(
     "unintended-empty-statement",
     20101,

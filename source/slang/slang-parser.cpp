@@ -131,6 +131,19 @@ public:
     // a token that we expected, when we exit recovery.
     bool isRecovering = false;
 
+    OrderedHashSet<SourceLoc::RawValue> volatileKeywordLocs;
+
+    void reportVolatileKeywords()
+    {
+        // Reported when parsing ends rather than when seen: the parser parses some
+        // tokens twice (probing whether a statement is a declaration, or whether `<`
+        // opens generic arguments), so an error raised inside a probe would be
+        // repeated and could change the probe's outcome.
+        for (auto rawLoc : volatileKeywordLocs)
+            sink->diagnose(
+                Diagnostics::VolatileNotSupported{.location = SourceLoc::fromRaw(rawLoc)});
+    }
+
     void FillPosition(SyntaxNode* node) { node->loc = tokenReader.peekLoc(); }
 
     void resetLookupScope() { currentLookupScope = currentScope; }
@@ -1262,6 +1275,16 @@ static Modifiers ParseModifiers(Parser* parser, LookupMask modifierLookupMask = 
                     parsedModifier->keywordName = nameToken.getName();
                     parsedModifier->loc = nameToken.loc;
                     AddModifier(&modifierLink, parsedModifier);
+                    continue;
+                }
+                else if (AdvanceIf(parser, "volatile"))
+                {
+                    // Slang has no `volatile` semantics: the IR treats every load as free
+                    // of side effects, so a backend qualifier would promise what the
+                    // optimized code does not keep. It is rejected here, where every
+                    // declaration and type form passes, and the rest is parsed as if it
+                    // was absent so no AST node has to be handled later.
+                    parser->volatileKeywordLocs.add(nameToken.loc.getRaw());
                     continue;
                 }
                 else if (parser->options.allowGLSLInput)
@@ -6551,6 +6574,13 @@ bool lookAheadTokenAfterModifiers(Parser* parser, const char* token)
     {
         if (tokenPreview.peekToken().getContent() == token)
             return true;
+        else if (tokenPreview.peekToken().getContent() == "volatile")
+        {
+            // Skipped like a modifier so the declaration still parses as one;
+            // `ParseModifiers` reports it.
+            tokenPreview.advanceToken();
+            continue;
+        }
         else if (auto syntaxDecl = tryLookUpSyntaxDecl(parser, tokenPreview.peekToken().getName()))
         {
             if (syntaxDecl->syntaxClass.isSubClassOf<Modifier>())
@@ -9417,7 +9447,9 @@ Expr* parseTermFromSourceFile(
     parser.currentScope = outerScope;
     parser.namePool = namePool;
     parser.sourceLanguage = sourceLanguage;
-    return parser.ParseExpression();
+    auto expr = parser.ParseExpression();
+    parser.reportVolatileKeywords();
+    return expr;
 }
 
 Stmt* parseUnparsedStmt(
@@ -9448,7 +9480,9 @@ Stmt* parseUnparsedStmt(
     parser.semanticsVisitor = semanticsVisitor;
     parser.currentScope = parser.currentLookupScope = currentScope;
     parser.currentModule = semanticsVisitor->getShared()->getModule()->getModuleDecl();
-    return parser.parseBlockStatement();
+    auto stmt = parser.parseBlockStatement();
+    parser.reportVolatileKeywords();
+    return stmt;
 }
 
 // Parse a source file into an existing translation unit
@@ -9476,7 +9510,8 @@ void parseSourceFile(
     parser.namePool = translationUnit->getNamePool();
     parser.sourceLanguage = sourceLanguage;
 
-    return parser.parseSourceFile(parentDecl);
+    parser.parseSourceFile(parentDecl);
+    parser.reportVolatileKeywords();
 }
 
 static void addBuiltinSyntaxImpl(
@@ -9746,23 +9781,6 @@ static NodeBase* parseSharedModifier(Parser* parser, void* /*userData*/)
     modifier->keywordName = getName(parser, "shared");
     modifier->loc = parser->tokenReader.peekLoc();
     return modifier;
-}
-
-static NodeBase* parseVolatileModifier(Parser* parser, void* /*userData*/)
-{
-    ModifierListBuilder listBuilder;
-
-    auto hlslMod = parser->astBuilder->create<HLSLVolatileModifier>();
-    hlslMod->keywordName = getName(parser, "volatile");
-    hlslMod->loc = parser->tokenReader.peekLoc();
-    listBuilder.add(hlslMod);
-
-    auto glslMod = parser->astBuilder->create<GLSLVolatileModifier>();
-    glslMod->keywordName = getName(parser, "volatile");
-    glslMod->loc = parser->tokenReader.peekLoc();
-    listBuilder.add(glslMod);
-
-    return listBuilder.getFirst();
 }
 
 static NodeBase* parseCoherentModifier(Parser* parser, void* /*userData*/)
@@ -10228,7 +10246,6 @@ static const SyntaxParseInfo g_parseSyntaxEntries[] = {
     _makeParseModifier("groupshared", getSyntaxClass<HLSLGroupSharedModifier>()),
     _makeParseModifier("static", getSyntaxClass<HLSLStaticModifier>()),
     _makeParseModifier("uniform", getSyntaxClass<HLSLUniformModifier>()),
-    _makeParseModifier("volatile", parseVolatileModifier),
     _makeParseModifier("coherent", parseCoherentModifier),
     _makeParseModifier("restrict", parseRestrictModifier),
     _makeParseModifier("readonly", parseReadonlyModifier),
