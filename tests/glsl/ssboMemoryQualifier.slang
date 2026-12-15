@@ -3,9 +3,7 @@
 
 // CHECK_SPV: OpEntryPoint
 
-//CHECK_GLSL: volatile
-//CHECK_SPV: OpDecorate %{{.*}} Volatile
-volatile buffer MyBlockName1
+buffer MyBlockName1
 {
     uint data1;
 } inputBuffer1;
@@ -17,10 +15,9 @@ restrict buffer MyBlockName2
     uint data1;
 } inputBuffer2;
 
-//CHECK_GLSL: {{(writeonly|volatile)}} {{(writeonly|volatile)}}
-//CHECK_SPV: OpDecorate %{{.*}} {{(NonReadable|Volatile)}}
-//CHECK_SPV: OpDecorate %{{.*}} {{(NonReadable|Volatile)}}
-writeonly volatile buffer MyBlockName3
+//CHECK_GLSL: writeonly
+//CHECK_SPV: OpDecorate %{{.*}} NonReadable
+writeonly buffer MyBlockName3
 {
     uint data1;
 } inputBuffer3;

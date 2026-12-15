@@ -1,7 +1,7 @@
 //DIAGNOSTIC_TEST:SIMPLE(diag=diag): -stage compute -entry computeMain -allow-glsl -target glsl
 //DIAGNOSTIC_TEST:SIMPLE(diag=diag): -stage compute -entry computeMain -allow-glsl -target spirv -emit-spirv-directly
 
-volatile buffer MyBlockName1
+buffer MyBlockName1
 {
     writeonly uint data2;
     readonly writeonly uint data3;

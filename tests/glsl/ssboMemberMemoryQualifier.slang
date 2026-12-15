@@ -12,23 +12,20 @@
 //CHECK_GLSL: {{(writeonly|readonly)}} {{(writeonly|readonly)}}
 //CHECK_GLSL: writeonly
 //CHECK_GLSL: coherent
-//CHECK_GLSL: volatile
 //CHECK_SPV: OpMemberDecorate %{{.*}} 0 Restrict
 //CHECK_SPV: OpMemberDecorate %{{.*}} 1 NonWritable
 //CHECK_SPV: OpMemberDecorate %{{.*}} 2 {{(NonWritable|NonReadable)}}
 //CHECK_SPV: OpMemberDecorate %{{.*}} 2 {{(NonWritable|NonReadable)}}
 //CHECK_SPV: OpMemberDecorate %{{.*}} 3 NonReadable
 //CHECK_SPV: OpMemberDecorate %{{.*}} 4 Coherent
-//CHECK_SPV: OpMemberDecorate %{{.*}} 5 Volatile
-//CHECK_SPV: OpDecorate %{{.*}} {{(Restrict|Volatile)}}
-restrict volatile buffer Block1
+//CHECK_SPV: OpDecorate %{{.*}} Restrict
+restrict buffer Block1
 {
     restrict uint data1;
     readonly uint data2;
     readonly writeonly uint data3;
     writeonly uint data4;
     coherent uint data5;
-    volatile uint data6;
 } inputBuffer1;
 
 //CHECK_GLSL: coherent
@@ -53,13 +50,12 @@ buffer Block3 {
 
 //CHECK_GLSL: {{(coherent|readonly)}} {{(coherent|readonly)}}
 //CHECK_GLSL: coherent
-//CHECK_GLSL: {{(volatile|writeonly)}} {{(volatile|writeonly)}}
+//CHECK_GLSL: writeonly
 //CHECK_GLSL: readonly
 //CHECK_SPV: OpMemberDecorate %{{.*}} 0 {{(Coherent|NonWritable)}}
 //CHECK_SPV: OpMemberDecorate %{{.*}} 0 {{(Coherent|NonWritable)}}
 //CHECK_SPV: OpMemberDecorate %{{.*}} 1 Coherent
-//CHECK_SPV: OpMemberDecorate %{{.*}} 2 {{(NonReadable|Volatile)}}
-//CHECK_SPV: OpMemberDecorate %{{.*}} 2 {{(NonReadable|Volatile)}}
+//CHECK_SPV: OpMemberDecorate %{{.*}} 2 NonReadable
 //CHECK_SPV: OpMemberDecorate %{{.*}} 3 NonWritable
 buffer Block4 {
     struct structTmp
@@ -68,7 +64,7 @@ buffer Block4 {
     };
     coherent readonly int member1;
     coherent int member2;
-    volatile writeonly int member3;
+    writeonly int member3;
     readonly structTmp member4;
 }inputBuffer4;
 
@@ -80,7 +76,6 @@ void computeMain()
     v += inputBuffer1.data2;
     inputBuffer1.data4 = 1;
     inputBuffer1.data5 = 1;
-    inputBuffer1.data6 = 1;
     inputBuffer2.member2 = inputBuffer2.member1;
     inputBuffer3.member2 = inputBuffer3.member1;
     v += inputBuffer4.member1;

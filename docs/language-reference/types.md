@@ -109,7 +109,7 @@ Declaration of new types is allowed in:
 > effect of the C-style type expression grammar. This extends to traditional variable declarations where a
 > single declaration can declare a type and one or more variables. (TODO: link)
 
-> 📝 **Remark 3:** Unlike in C++, `const`, `inline`, `volatile`, and similar keywords are modifiers. This
+> 📝 **Remark 3:** Unlike in C++, `const`, `inline`, `static`, and similar keywords are modifiers. This
 > restricts their allowed placement to the left of the type specifier. For example, `const int a = 5;` is a
 > valid variable declaration but `int const a = 5;` is not.
 
